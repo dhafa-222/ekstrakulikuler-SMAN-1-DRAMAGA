@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Ekstrakurikuler SMAN 1 Dramaga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .tab-button.active {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .calendar-day.has-event {
+            background-color: #dbeafe;
+            cursor: pointer;
+            position: relative;
+        }
+        .calendar-day.has-event:hover {
+            background-color: #bfdbfe;
+        }
+        .event-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-indigo-700">Sistem Manajemen Ekstrakurikuler SMAN 1 Dramaga</h1>
+            <p class="text-gray-600 mt-2">Temukan, daftar, dan kelola kegiatan ekstrakurikuler Anda dengan mudah.</p>
+        </header>
+
+        <!-- Navigasi Tab -->
+        <div class="mb-8 border-b border-gray-200">
+            <nav class="flex flex-wrap -mb-px space-x-4" aria-label="Tabs">
+                <button class="tab-button active text-gray-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent hover:border-gray-300" data-target="daftar-eskul">
+                    Daftar Eskul
+                </button>
+                <button class="tab-button text-gray-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent hover:border-gray-300" data-target="pendaftaran">
+                    Pendaftaran Anggota
+                </button>
+                <button class="tab-button text-gray-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent hover:border-gray-300" data-target="kalender">
+                    Kalender Kegiatan
+                </button>
+                <button class="tab-button text-gray-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent hover:border-gray-300" data-target="event">
+                    Ikut Event
+                </button>
+            </nav>
+        </div>
+
+        <main>
+            <!-- Bagian Daftar Ekstrakurikuler -->
+            <section id="daftar-eskul" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6 text-gray-700">Ekstrakurikuler Tersedia</h2>
+                <div id="eskul-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Kartu Eskul akan di-generate oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- Bagian Pendaftaran Anggota -->
+            <section id="pendaftaran" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-700">Formulir Pendaftaran</h2>
+                <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
+                    <form id="registration-form">
+                        <div>
+                            <label for="nama_lengkap" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                            <input type="text" id="nama_lengkap" name="nama_lengkap" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        </div>
+                        <div class="mt-6">
+                            <label for="kelas" class="block text-sm font-medium text-gray-700">Kelas</label>
+                            <input type="text" id="kelas" name="kelas" placeholder="Contoh: X MIPA 1" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        </div>
+                        <div class="mt-6">
+                            <label for="pilihan_eskul" class="block text-sm font-medium text-gray-700">Pilihan Ekstrakurikuler</label>
+                            <select id="pilihan_eskul" name="pilihan_eskul" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                <!-- Opsi akan di-generate oleh JavaScript -->
+                            </select>
+                            <p class="mt-1 text-xs text-gray-500">Anda dapat mendaftar ke satu eskul per pengiriman formulir.</p>
+                        </div>
+                        <div class="mt-8 text-right">
+                            <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                Daftar Sekarang
+                            </button>
+                        </div>
+                    </form>
+                    <div id="registration-status" class="mt-6 hidden text-center p-4 rounded-md"></div>
+                </div>
+            </section>
+
+            <!-- Bagian Kalender Kegiatan -->
+            <section id="kalender" class="tab-content hidden">
+                 <h2 class="text-2xl font-bold mb-6 text-gray-700">Jadwal Kegiatan Eskul</h2>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <!-- Filter dan Navigasi Bulan -->
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                        <div class="flex items-center space-x-2 mb-4 md:mb-0">
+                            <button id="prev-month" class="p-2 rounded-full hover:bg-gray-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                            </button>
+                            <h3 id="month-year" class="text-xl font-semibold w-40 text-center"></h3>
+                             <button id="next-month" class="p-2 rounded-full hover:bg-gray-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+                            </button>
+                        </div>
+                        <div class="w-full md:w-auto">
+                            <select id="eskul-filter" class="w-full md:w-64 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                                <option value="all">Semua Ekstrakurikuler</option>
+                                <!-- Filter akan di-generate oleh JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Grid Kalender -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center">
+                        <!-- Header hari -->
+                        <div class="font-semibold text-sm text-gray-600 py-2">Min</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Sen</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Sel</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Rab</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Kam</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Jum</div>
+                        <div class="font-semibold text-sm text-gray-600 py-2">Sab</div>
+                        <!-- Tanggal akan di-generate oleh JavaScript -->
+                    </div>
+                 </div>
+            </section>
+
+            <!-- Bagian Ikut Event -->
+            <section id="event" class="tab-content hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-700">Event & Kompetisi Terbuka</h2>
+                <div id="event-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Kartu Event akan di-generate oleh JavaScript -->
+                </div>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Modal untuk Detail Kegiatan -->
+    <div id="event-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative">
+            <button id="close-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <h3 id="modal-title" class="text-xl font-bold mb-4">Detail Kegiatan</h3>
+            <div id="modal-body" class="space-y-3 text-gray-700">
+                <!-- Konten modal akan di-generate oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Pendaftaran Event -->
+    <div id="event-registration-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 relative">
+            <button id="close-event-reg-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <h3 id="event-modal-title" class="text-xl font-bold mb-2">Pendaftaran Event</h3>
+            <div id="event-modal-details" class="mb-4 text-sm text-gray-600 border-b pb-4"></div>
+            <form id="event-registration-form">
+                <input type="hidden" id="event_id" name="event_id">
+                <div>
+                    <label for="event_nama_lengkap" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="event_nama_lengkap" name="event_nama_lengkap" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div class="mt-4">
+                    <label for="event_kelas" class="block text-sm font-medium text-gray-700">Kelas</label>
+                    <input type="text" id="event_kelas" name="event_kelas" placeholder="Contoh: XI MIPA 2" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div class="mt-6 text-right">
+                    <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Daftar Event
+                    </button>
+                </div>
+            </form>
+            <div id="event-registration-status" class="mt-4 hidden text-center p-3 rounded-md"></div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Galeri Anggota -->
+    <div id="anggota-galeri-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl p-6 relative max-h-[90vh] overflow-y-auto">
+            <button id="close-galeri-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <h3 id="galeri-modal-title" class="text-2xl font-bold mb-6 text-gray-800">Galeri Anggota</h3>
+            <div id="galeri-modal-body" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <!-- Konten galeri akan di-generate oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // --- DATA ---
+            // Data dummy untuk ekstrakurikuler
+            const eskulData = [
+                { id: 'paskibra', nama: 'Paskibra', deskripsi: 'Pasukan Pengibar Bendera yang melatih kedisiplinan, kepemimpinan, dan cinta tanah air.', pembina: 'Bpk. Haryono', ketua: 'Andi Pratama', jadwal: 'Sabtu, 08:00 - 11:00', anggota: 45, juara: ['Juara 1 Lomba PBB Tingkat Kota 2024', 'Juara Harapan 2 Tingkat Provinsi 2024', 'Juara Favorit Lomba Formasi Kreasi 2023'], fotoAnggota: ['https://placehold.co/100x100/a3bffa/ffffff?text=A1', 'https://placehold.co/100x100/a3bffa/ffffff?text=A2', 'https://placehold.co/100x100/a3bffa/ffffff?text=A3', 'https://placehold.co/100x100/a3bffa/ffffff?text=A4'], namaAnggota: ['Bunga Citra', 'Candra Darusman', 'Dewi Lestari', 'Eka Wijaya'] },
+                { id: 'pramuka', nama: 'Pramuka', deskripsi: 'Gerakan kepanduan yang membentuk karakter, keterampilan, dan kemandirian siswa.', pembina: 'Ibu Wati', ketua: 'Siti Aminah', jadwal: 'Jumat, 14:00 - 16:30', anggota: 80, juara: ['Juara Umum Jambore Ranting 2023', 'Peserta Terbaik Perkemahan Bakti Saka Bhayangkara 2024', 'Juara 3 Lomba Pionering 2023'], fotoAnggota: ['https://placehold.co/100x100/7f5539/ffffff?text=B1', 'https://placehold.co/100x100/7f5539/ffffff?text=B2', 'https://placehold.co/100x100/7f5539/ffffff?text=B3', 'https://placehold.co/100x100/7f5539/ffffff?text=B4'], namaAnggota: ['Udin Sedunia', 'Vina Panduwinata', 'Wawan Kurniawan', 'Zaskia Gotik'] },
+                { id: 'futsal', nama: 'Futsal', deskripsi: 'Mengembangkan bakat dan strategi dalam bermain futsal, serta meningkatkan kerjasama tim.', pembina: 'Bpk. Budi', ketua: 'Rizky Maulana', jadwal: 'Rabu & Jumat, 15:30 - 17:00', anggota: 60, juara: ['Juara 1 Liga Futsal Pelajar 2024', 'Top Scorer Turnamen Antar Sekolah', 'Semifinalis Turnamen Futsal Se-Jabodetabek 2023', 'Juara 1 Turnamen Kemerdekaan 2023', 'Tim Fair Play Terbaik Liga Pelajar 2024'], fotoAnggota: ['https://placehold.co/100x100/2a9d8f/ffffff?text=C1', 'https://placehold.co/100x100/2a9d8f/ffffff?text=C2', 'https://placehold.co/100x100/2a9d8f/ffffff?text=C3', 'https://placehold.co/100x100/2a9d8f/ffffff?text=C4'], namaAnggota: ['Ahmad Dhani', 'Bambang Pamungkas', 'Cristian Gonzales', 'Dedi Kusnandar'] },
+                { id: 'basket', nama: 'Bola Basket', deskripsi: 'Melatih teknik dasar dan lanjutan bola basket, serta membangun sportivitas.', pembina: 'Bpk. Rizal', ketua: 'Dewi Lestari', jadwal: 'Selasa & Kamis, 15:30 - 17:00', anggota: 55, juara: ['Runner-up Kompetisi Basket 3x3 2024', 'Juara 3 DBL Series Bogor 2023', 'MVP DBL Series Bogor 2023'], fotoAnggota: ['https://placehold.co/100x100/f4a261/ffffff?text=D1', 'https://placehold.co/100x100/f4a261/ffffff?text=D2', 'https://placehold.co/100x100/f4a261/ffffff?text=D3', 'https://placehold.co/100x100/f4a261/ffffff?text=D4'], namaAnggota: ['Denny Sumargo', 'Maria Selena', 'Samuel Rizal', 'Olivia Zalianty'] },
+                { id: 'kir', nama: 'KIR (Karya Ilmiah Remaja)', deskripsi: 'Wadah bagi siswa yang tertarik dalam penelitian dan penulisan karya ilmiah.', pembina: 'Ibu. Anisa', ketua: 'Eka Wijayanti', jadwal: 'Kamis, 14:00 - 16:00', anggota: 30, juara: ['Medali Emas Olimpiade Penelitian Siswa 2023', 'Finalis Lomba Peneliti Belia Nasional 2024'], fotoAnggota: ['https://placehold.co/100x100/8ecae6/ffffff?text=E1', 'https://placehold.co/100x100/8ecae6/ffffff?text=E2', 'https://placehold.co/100x100/8ecae6/ffffff?text=E3', 'https://placehold.co/100x100/8ecae6/ffffff?text=E4'], namaAnggota: ['Putri Ayu', 'Rizky Billar', 'Sandiaga Uno', 'Tukul Arwana'] },
+                { id: 'pmr', nama: 'PMR (Palang Merah Remaja)', deskripsi: 'Mempelajari prinsip-prinsip dasar pertolongan pertama dan kesehatan.', pembina: 'Ibu. Lita', ketua: 'Joko Susilo', jadwal: 'Rabu, 14:00 - 16:00', anggota: 40, juara: ['Juara 2 Lomba Cerdas Cermat PMR 2024', 'Juara 1 Lomba Tandu Darurat 2023'], fotoAnggota: ['https://placehold.co/100x100/e63946/ffffff?text=F1', 'https://placehold.co/100x100/e63946/ffffff?text=F2', 'https://placehold.co/100x100/e63946/ffffff?text=F3', 'https://placehold.co/100x100/e63946/ffffff?text=F4'], namaAnggota: ['Anies Baswedan', 'Basuki Tjahaja', 'Cak Lontong', 'Deddy Corbuzier'] }
+            ];
+
+            // Data dummy untuk kegiatan di kalender
+            const kegiatanData = [
+                { date: '2025-10-04', eskulId: 'paskibra', nama: 'Latihan Rutin PBB', tempat: 'Lapangan Utama', waktu: '08:00 - 11:00', pembina: 'Bpk. Haryono' },
+                { date: '2025-10-03', eskulId: 'pramuka', nama: 'Latihan Sandi & Semaphore', tempat: 'Aula Sekolah', waktu: '14:00 - 16:30', pembina: 'Ibu Wati' },
+                { date: '2025-10-08', eskulId: 'futsal', nama: 'Sparing Internal', tempat: 'Lapangan Futsal', waktu: '15:30 - 17:00', pembina: 'Bpk. Budi' },
+                { date: '2025-10-09', eskulId: 'basket', nama: 'Latihan Dribble & Shooting', tempat: 'Lapangan Basket', waktu: '15:30 - 17:00', pembina: 'Bpk. Rizal' },
+                { date: '2025-10-09', eskulId: 'kir', nama: 'Diskusi Metode Penelitian', tempat: 'Lab. IPA', waktu: '14:00 - 16:00', pembina: 'Ibu. Anisa' },
+                { date: '2025-10-15', eskulId: 'pmr', nama: 'Praktik Pertolongan Pertama', tempat: 'UKS', waktu: '14:00 - 16:00', pembina: 'Ibu. Lita' },
+                { date: '2025-10-11', eskulId: 'paskibra', nama: 'Latihan Formasi Barisan', tempat: 'Lapangan Utama', waktu: '08:00 - 11:00', pembina: 'Bpk. Haryono' },
+                { date: '2025-10-10', eskulId: 'pramuka', nama: 'Latihan Tali Temali', tempat: 'Aula Sekolah', waktu: '14:00 - 16:30', pembina: 'Ibu Wati' },
+                { date: '2025-10-17', eskulId: 'futsal', nama: 'Sparing Melawan SMA Sebelah', tempat: 'Lapangan Futsal Lawan', waktu: '15:30 - 17:00', pembina: 'Bpk. Budi' }
+            ];
+
+            // Data dummy untuk event
+            const eventData = [
+                { id: 'event01', nama: 'Lomba Cipta Puisi Nasional', penyelenggara: 'OSIS & Eskul Sastra', tanggal: '2025-11-10', deskripsi: 'Tunjukkan bakatmu dalam merangkai kata dan menangkan hadiah menarik. Terbuka untuk semua siswa.', lokasi: 'Aula Sekolah' },
+                { id: 'event02', nama: 'Turnamen Futsal Antar Kelas', penyelenggara: 'Eskul Futsal', tanggal: '2025-11-22', deskripsi: 'Bentuk tim dari kelasmu dan rebut piala bergengsi sekolah. Pendaftaran per tim.', lokasi: 'Lapangan Futsal' },
+                { id: 'event03', nama: 'Workshop Robotik Dasar', penyelenggara: 'Eskul KIR', tanggal: '2025-12-05', deskripsi: 'Belajar merakit dan memprogram robot dari dasar bersama para ahli. Tempat terbatas.', lokasi: 'Lab. Komputer' },
+                { id: 'event04', nama: 'Kompetisi Basket 3-on-3', penyelenggara: 'Eskul Bola Basket', tanggal: '2025-11-15', deskripsi: 'Adu skill dan kerjasama tim dalam kompetisi 3-on-3 yang seru. Kategori putra dan putri.', lokasi: 'Lapangan Basket' },
+                { id: 'event05', nama: 'Simulasi Pertolongan Pertama', penyelenggara: 'Eskul PMR', tanggal: '2025-12-01', deskripsi: 'Uji kecepatan dan ketepatanmu dalam menangani situasi darurat. Lomba beregu.', lokasi: 'Lapangan Utama' },
+                { id: 'event06', nama: 'Lomba Fotografi "Wajah Sekolah"', penyelenggara: 'OSIS', tanggal: '2025-10-28', deskripsi: 'Abadikan momen-momen terbaik di lingkungan sekolah kita. Tema bebas.', lokasi: 'Lingkungan Sekolah' }
+            ];
+
+            // --- ELEMEN DOM ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const eskulListContainer = document.getElementById('eskul-list-container');
+            const pilihanEskulSelect = document.getElementById('pilihan_eskul');
+            const eskulFilterSelect = document.getElementById('eskul-filter');
+            const registrationForm = document.getElementById('registration-form');
+            const registrationStatus = document.getElementById('registration-status');
+
+            const monthYearEl = document.getElementById('month-year');
+            const calendarGrid = document.getElementById('calendar-grid');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+            
+            const eventModal = document.getElementById('event-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const closeModalBtn = document.getElementById('close-modal');
+
+            const eventListContainer = document.getElementById('event-list-container');
+            const eventRegistrationModal = document.getElementById('event-registration-modal');
+            const eventModalTitle = document.getElementById('event-modal-title');
+            const eventModalDetails = document.getElementById('event-modal-details');
+            const closeEventRegModalBtn = document.getElementById('close-event-reg-modal');
+            const eventRegistrationForm = document.getElementById('event-registration-form');
+            const eventRegistrationStatus = document.getElementById('event-registration-status');
+            const eventIdInput = document.getElementById('event_id');
+
+            const anggotaGaleriModal = document.getElementById('anggota-galeri-modal');
+            const galeriModalTitle = document.getElementById('galeri-modal-title');
+            const galeriModalBody = document.getElementById('galeri-modal-body');
+            const closeGaleriModalBtn = document.getElementById('close-galeri-modal');
+
+            // --- STATE ---
+            let currentDate = new Date(2025, 9, 1); // Oktober 2025
+
+            // --- FUNGSI-FUNGSI ---
+
+            // Fungsi untuk menghitung tanggal latihan berikutnya
+            function getNextPracticeDate(jadwalString) {
+                const dayMap = { 'minggu': 0, 'senin': 1, 'selasa': 2, 'rabu': 3, 'kamis': 4, 'jumat': 5, 'sabtu': 6 };
+                const today = new Date('2025-10-03'); // Menggunakan tanggal tetap untuk konsistensi demo
+                const todayDay = today.getDay();
+
+                const practiceDaysStr = jadwalString.split(',')[0].toLowerCase();
+                const practiceDays = practiceDaysStr.split('&').map(s => s.trim());
+
+                let nextPracticeDate = null;
+
+                practiceDays.forEach(dayName => {
+                    const practiceDayNum = dayMap[dayName];
+                    if (practiceDayNum === undefined) return;
+
+                    let diff = (practiceDayNum - todayDay + 7) % 7;
+                    const dateCandidate = new Date(today);
+                    dateCandidate.setDate(today.getDate() + diff);
+
+                    if (!nextPracticeDate || dateCandidate < nextPracticeDate) {
+                        nextPracticeDate = dateCandidate;
+                    }
+                });
+                
+                if (nextPracticeDate) {
+                    return nextPracticeDate.toLocaleDateString('id-ID', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    });
+                }
+                return 'Tidak Terjadwal';
+            }
+
+            // Fungsi untuk render daftar eskul
+            function renderEskulList() {
+                eskulListContainer.innerHTML = '';
+                eskulData.forEach(eskul => {
+                    const nextPractice = getNextPracticeDate(eskul.jadwal);
+
+                    let prestasiHtml = '';
+                    if (eskul.juara && eskul.juara.length > 0) {
+                        prestasiHtml = `
+                            <div class="mt-4">
+                                <p class="font-semibold text-sm text-gray-700">Prestasi Terbaru:</p>
+                                <ul class="list-disc list-inside text-gray-500 mt-1 space-y-1 text-sm">
+                                    ${eskul.juara.map(j => `<li>${j}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    
+                    let anggotaHtml = '';
+                    if (eskul.fotoAnggota && eskul.fotoAnggota.length > 0) {
+                        anggotaHtml = `
+                            <div class="mt-4 p-2 -m-2 rounded-lg hover:bg-gray-100 cursor-pointer anggota-galeri-trigger" data-eskul-id="${eskul.id}">
+                                <p class="font-semibold text-sm text-gray-700">Galeri Anggota:</p>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    ${eskul.fotoAnggota.slice(0, 4).map(foto => `<img src="${foto}" alt="Foto Anggota ${eskul.nama}" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-md hover:scale-110 transition-transform">`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const card = `
+                        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 hover:shadow-lg hover:border-indigo-300 transition-all duration-300 flex flex-col h-full">
+                            <div class="flex-grow">
+                                <h3 class="text-xl font-bold text-indigo-600">${eskul.nama}</h3>
+                                <p class="text-gray-600 mt-4 text-sm">${eskul.deskripsi}</p>
+                                ${prestasiHtml}
+                                ${anggotaHtml}
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-gray-100 space-y-2 text-sm">
+                                <p><strong>Ketua:</strong> ${eskul.ketua}</p>
+                                <p><strong>Pembina:</strong> ${eskul.pembina}</p>
+                                <p><strong>Jadwal Rutin:</strong> ${eskul.jadwal}</p>
+                                <p><strong>Latihan Berikutnya:</strong> <span class="font-semibold text-indigo-500">${nextPractice}</span></p>
+                                <p><strong>Anggota:</strong> ${eskul.anggota} siswa</p>
+                            </div>
+                        </div>
+                    `;
+                    eskulListContainer.innerHTML += card;
+                });
+            }
+            
+            // Fungsi untuk render daftar event
+            function renderEventList() {
+                eventListContainer.innerHTML = '';
+                eventData.forEach(event => {
+                    const eventDate = new Date(event.tanggal).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    const card = `
+                        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 flex flex-col">
+                            <div class="flex-grow">
+                                <p class="text-sm font-semibold text-indigo-600">${event.penyelenggara}</p>
+                                <h3 class="text-xl font-bold text-gray-800 mt-1">${event.nama}</h3>
+                                <p class="text-gray-600 mt-2 text-sm">${event.deskripsi}</p>
+                                <div class="mt-4 text-sm space-y-1">
+                                    <p><strong>Tanggal:</strong> ${eventDate}</p>
+                                    <p><strong>Lokasi:</strong> ${event.lokasi}</p>
+                                </div>
+                            </div>
+                            <div class="mt-6 text-right">
+                                <button data-event-id="${event.id}" class="register-event-btn inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Daftar Event
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    eventListContainer.innerHTML += card;
+                });
+            }
+
+            // Fungsi untuk mengisi opsi select
+            function populateSelectOptions() {
+                pilihanEskulSelect.innerHTML = '<option value="" disabled selected>-- Pilih Eskul --</option>';
+                eskulFilterSelect.innerHTML = '<option value="all">Semua Ekstrakurikuler</option>';
+                eskulData.forEach(eskul => {
+                    const option = `<option value="${eskul.id}">${eskul.nama}</option>`;
+                    pilihanEskulSelect.innerHTML += option;
+                    eskulFilterSelect.innerHTML += option;
+                });
+            }
+
+            // Fungsi ganti tab
+            function handleTabClick(e) {
+                tabButtons.forEach(button => button.classList.remove('active'));
+                tabContents.forEach(content => content.classList.add('hidden'));
+
+                const targetButton = e.currentTarget;
+                targetButton.classList.add('active');
+                const targetContentId = targetButton.dataset.target;
+                document.getElementById(targetContentId).classList.remove('hidden');
+            }
+            
+            // Fungsi handle pendaftaran eskul
+            function handleRegistration(e) {
+                e.preventDefault();
+                const formData = new FormData(registrationForm);
+                const nama = formData.get('nama_lengkap');
+                const eskulId = formData.get('pilihan_eskul');
+                const eskul = eskulData.find(e => e.id === eskulId);
+
+                registrationStatus.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+                
+                setTimeout(() => {
+                    if (eskul) {
+                        registrationStatus.classList.add('bg-green-100', 'text-green-800');
+                        registrationStatus.innerHTML = `<strong>Pendaftaran Berhasil!</strong><br>Selamat, ${nama}, Anda telah terdaftar di ekstrakurikuler ${eskul.nama}.`;
+                    } else {
+                        registrationStatus.classList.add('bg-red-100', 'text-red-800');
+                        registrationStatus.textContent = 'Pendaftaran Gagal. Silakan coba lagi.';
+                    }
+                    registrationStatus.classList.remove('hidden');
+                    registrationForm.reset();
+                }, 1000);
+            }
+
+            // Fungsi untuk render kalender
+            function renderCalendar() {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                
+                monthYearEl.textContent = `${currentDate.toLocaleString('id-ID', { month: 'long' })} ${year}`;
+                
+                calendarGrid.innerHTML = `
+                    <div class="font-semibold text-sm text-gray-600 py-2">Min</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Sen</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Sel</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Rab</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Kam</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Jum</div>
+                    <div class="font-semibold text-sm text-gray-600 py-2">Sab</div>
+                `;
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                
+                for (let i = 0; i < firstDay; i++) {
+                    calendarGrid.innerHTML += '<div></div>';
+                }
+
+                const selectedEskul = eskulFilterSelect.value;
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const eventsOnDay = kegiatanData.filter(k => k.date === dateStr && (selectedEskul === 'all' || k.eskulId === selectedEskul));
+                    
+                    const dayEl = document.createElement('div');
+                    dayEl.textContent = day;
+                    dayEl.classList.add('calendar-day', 'py-2', 'rounded-full', 'transition-colors', 'duration-200', 'relative');
+
+                    if (eventsOnDay.length > 0) {
+                        dayEl.classList.add('has-event');
+                        dayEl.dataset.date = dateStr;
+                        dayEl.innerHTML += '<div class="event-dot"></div>';
+                    }
+                    
+                    calendarGrid.appendChild(dayEl);
+                }
+            }
+
+            // Fungsi untuk menampilkan modal detail kegiatan
+            function showEventModal(e) {
+                const target = e.target.closest('.calendar-day');
+                if (target && target.classList.contains('has-event')) {
+                    const date = target.dataset.date;
+                    const selectedEskul = eskulFilterSelect.value;
+                    const events = kegiatanData.filter(k => k.date === date && (selectedEskul === 'all' || k.eskulId === selectedEskul));
+                    
+                    const dateObj = new Date(date + 'T00:00:00');
+                    modalTitle.textContent = `Kegiatan pada ${dateObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+
+                    modalBody.innerHTML = events.map(kegiatan => {
+                        const eskul = eskulData.find(es => es.id === kegiatan.eskulId);
+                        return `
+                            <div class="border-l-4 border-indigo-500 pl-4 py-2 bg-indigo-50 rounded-r-md">
+                                <p class="font-bold text-indigo-700">${kegiatan.nama} (${eskul.nama})</p>
+                                <p class="text-sm"><strong>Waktu:</strong> ${kegiatan.waktu}</p>
+                                <p class="text-sm"><strong>Tempat:</strong> ${kegiatan.tempat}</p>
+                                <p class="text-sm"><strong>Pembina:</strong> ${kegiatan.pembina}</p>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    eventModal.classList.remove('hidden');
+                }
+            }
+
+            // Fungsi untuk membuka modal pendaftaran event
+            function openEventRegistrationModal(e) {
+                if (!e.target.classList.contains('register-event-btn')) return;
+                const eventId = e.target.dataset.eventId;
+                const event = eventData.find(ev => ev.id === eventId);
+                if (!event) return;
+
+                eventIdInput.value = event.id;
+                eventModalTitle.textContent = `Pendaftaran: ${event.nama}`;
+                eventModalDetails.innerHTML = `<p><strong>Penyelenggara:</strong> ${event.penyelenggara}</p><p><strong>Tanggal:</strong> ${new Date(event.tanggal).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>`;
+                eventRegistrationForm.reset();
+                eventRegistrationStatus.classList.add('hidden');
+                eventRegistrationModal.classList.remove('hidden');
+            }
+
+            function handleEventRegistration(e) {
+                e.preventDefault();
+                const formData = new FormData(eventRegistrationForm);
+                const eventId = formData.get('event_id');
+                const event = eventData.find(ev => ev.id === eventId);
+                const nama = formData.get('event_nama_lengkap');
+
+                eventRegistrationStatus.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                
+                setTimeout(() => {
+                    eventRegistrationStatus.classList.add('bg-green-100', 'text-green-800');
+                    eventRegistrationStatus.innerHTML = `<strong>Pendaftaran Berhasil!</strong><br>Selamat, ${nama}, Anda telah terdaftar di event ${event.nama}.`;
+                    eventRegistrationStatus.classList.remove('hidden');
+                    eventRegistrationForm.reset();
+                }, 1000);
+            }
+
+            function showAnggotaGaleriModal(eskulId) {
+                const eskul = eskulData.find(e => e.id === eskulId);
+                if (!eskul) return;
+
+                galeriModalTitle.textContent = `Galeri Anggota: ${eskul.nama}`;
+                galeriModalBody.innerHTML = ''; // Clear previous content
+
+                if (eskul.fotoAnggota && eskul.fotoAnggota.length > 0) {
+                    eskul.fotoAnggota.forEach((foto, index) => {
+                        const nama = eskul.namaAnggota[index] || 'Anggota';
+                        const memberCard = `
+                            <div class="text-center">
+                                <img src="${foto.replace('100x100', '300x300')}" alt="Foto ${nama}" class="w-full h-auto aspect-square rounded-lg object-cover shadow-md mb-2 transition-transform hover:scale-105">
+                                <p class="text-sm font-medium text-gray-700">${nama}</p>
+                            </div>
+                        `;
+                        galeriModalBody.innerHTML += memberCard;
+                    });
+                } else {
+                    galeriModalBody.innerHTML = '<p class="col-span-full text-center text-gray-500">Belum ada foto anggota yang tersedia.</p>';
+                }
+                anggotaGaleriModal.classList.remove('hidden');
+            }
+
+
+            // --- INISIALISASI & EVENT LISTENERS ---
+            renderEskulList();
+            renderEventList();
+            populateSelectOptions();
+            renderCalendar();
+
+            tabButtons.forEach(button => button.addEventListener('click', handleTabClick));
+            registrationForm.addEventListener('submit', handleRegistration);
+            eventRegistrationForm.addEventListener('submit', handleEventRegistration);
+
+
+            prevMonthBtn.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+            nextMonthBtn.addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+            eskulFilterSelect.addEventListener('change', renderCalendar);
+            calendarGrid.addEventListener('click', showEventModal);
+            eventListContainer.addEventListener('click', openEventRegistrationModal);
+
+            eskulListContainer.addEventListener('click', (e) => {
+                const trigger = e.target.closest('.anggota-galeri-trigger');
+                if (trigger) {
+                    const eskulId = trigger.dataset.eskulId;
+                    showAnggotaGaleriModal(eskulId);
+                }
+            });
+
+
+            closeModalBtn.addEventListener('click', () => eventModal.classList.add('hidden'));
+            eventModal.addEventListener('click', (e) => {
+                if (e.target === eventModal) {
+                    eventModal.classList.add('hidden');
+                }
+            });
+
+            closeEventRegModalBtn.addEventListener('click', () => eventRegistrationModal.classList.add('hidden'));
+            eventRegistrationModal.addEventListener('click', (e) => {
+                if (e.target === eventRegistrationModal) {
+                    eventRegistrationModal.classList.add('hidden');
+                }
+            });
+            
+            closeGaleriModalBtn.addEventListener('click', () => anggotaGaleriModal.classList.add('hidden'));
+            anggotaGaleriModal.addEventListener('click', (e) => {
+                if (e.target === anggotaGaleriModal) {
+                    anggotaGaleriModal.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
